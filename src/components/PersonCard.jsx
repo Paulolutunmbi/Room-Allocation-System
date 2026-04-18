@@ -1,6 +1,6 @@
 // ─── PersonCard Component ─────────────────────────────────────────────────────
 // Renders one occupant card with role badge, skill/gender chips, and remove btn.
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { X, User, Briefcase, Code2, Mars, Venus } from 'lucide-react';
 
 const SKILL_COLORS = {
@@ -20,7 +20,7 @@ export default function PersonCard({ person, onRemove }) {
   const isFacilitator = role === 'Facilitator';
 
   return (
-    <motion.div
+    <Motion.div
       layout
       initial={{ opacity: 0, scale: 0.88 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -96,6 +96,6 @@ export default function PersonCard({ person, onRemove }) {
       >
         <X size={14} />
       </button>
-    </motion.div>
+    </Motion.div>
   );
 }

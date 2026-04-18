@@ -2,8 +2,8 @@
 // Sheet modal with animated overlay. All field state lives here; validation
 // is delegated to utils/validation.js via the useRooms hook.
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { X, UserPlus, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { DEVELOPER_SKILLS, ROLES, GENDERS } from '../utils/validation';
 
@@ -19,13 +19,12 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
   const [error,   setError]   = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Reset form when modal opens/closes
-  useEffect(() => {
-    if (isOpen) {
-      setForm(INITIAL_FORM);
-      setError('');
-    }
-  }, [isOpen]);
+  const handleClose = useCallback(() => {
+    setForm(INITIAL_FORM);
+    setError('');
+    setLoading(false);
+    onClose();
+  }, [onClose]);
 
   const handleChange = (field, value) => {
     setError('');
@@ -48,34 +47,34 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
         setLoading(false);
       } else {
         setLoading(false);
-        onClose();
+        handleClose();
       }
     }, 280);
   };
 
   // Close on Escape key
   useEffect(() => {
-    const handler = (e) => { if (e.key === 'Escape') onClose(); };
+    const handler = (e) => { if (e.key === 'Escape') handleClose(); };
     if (isOpen) window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [isOpen, onClose]);
+  }, [isOpen, handleClose]);
 
   return (
     <AnimatePresence>
       {isOpen && (
         <>
           {/* Backdrop */}
-          <motion.div
+          <Motion.div
             key="backdrop"
             className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={onClose}
+            onClick={handleClose}
           />
 
           {/* Panel */}
-          <motion.div
+          <Motion.div
             key="modal"
             role="dialog"
             aria-modal="true"
@@ -109,7 +108,7 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
                   </div>
                 </div>
                 <button
-                  onClick={onClose}
+                  onClick={handleClose}
                   className="btn-ghost !p-1.5"
                   aria-label="Close modal"
                 >
@@ -161,7 +160,7 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
                 {/* Skill — only shown for Developers */}
                 <AnimatePresence>
                   {form.role === 'Developer' && (
-                    <motion.div
+                    <Motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
@@ -188,7 +187,7 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
                           </button>
                         ))}
                       </div>
-                    </motion.div>
+                    </Motion.div>
                   )}
                 </AnimatePresence>
 
@@ -221,7 +220,7 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
                 {/* Error message */}
                 <AnimatePresence>
                   {error && (
-                    <motion.div
+                    <Motion.div
                       key="error"
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -232,7 +231,7 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
                     >
                       <AlertCircle size={15} className="mt-0.5 shrink-0" />
                       <span>{error}</span>
-                    </motion.div>
+                    </Motion.div>
                   )}
                 </AnimatePresence>
 
@@ -251,7 +250,7 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
                 </button>
               </form>
             </div>
-          </motion.div>
+          </Motion.div>
         </>
       )}
     </AnimatePresence>

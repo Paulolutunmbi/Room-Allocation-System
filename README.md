@@ -1,142 +1,175 @@
-# 🏠 RoomSync — Room Allocation System
+# RoomSync - Room Allocation System
 
-A **production-ready**, smart room allocation dashboard for a developer training facility.  
-Built with **React (Vite)**, **Tailwind CSS**, and **localStorage** — zero backend required.
+RoomSync is a production-ready React application for managing room allocation in a developer training facility.
 
----
+It enforces strict occupancy and diversity rules:
+- 3 bedrooms
+- 4 occupants per room
+- 1 facilitator and 3 developers per room
+- Developers must use unique skills in the same room (HTML, CSS, JavaScript)
+- Optional gender-lock rule to prevent mixed-gender occupancy in a room
 
-## ✨ Features
+All data is persisted in localStorage. No backend is required.
 
-| Feature | Description |
-|---|---|
-| 🏢 **3 Room Dashboard** | Visual cards with occupancy rings and skill breakdown |
-| 👤 **Role Management** | 1 Facilitator + 3 Developers per room enforced at all times |
-| 🧠 **Skill Diversity** | No duplicate HTML / CSS / JavaScript skills per room |
-| ⚧ **Gender Constraint** | Single-gender rooms — mixing is blocked |
-| 🌓 **Dark / Light Mode** | System-default aware, persisted to localStorage |
-| 💾 **Persistence** | All data saved to localStorage; survives page refresh |
-| 🔔 **Toast Notifications** | Success & error feedback via `react-hot-toast` |
-| ✅ **Inline Validation** | Field-level and business-rule errors shown in modal |
-| 🗑️ **Reset Rooms** | Confirmation modal to clear all occupants |
-| 📱 **Fully Responsive** | Mobile-first layout using Tailwind grid |
-| ⚡ **Framer Motion** | Page load, card, modal, and list animations |
-| ♿ **Accessibility** | Semantic HTML, `aria-*`, labels, and keyboard support |
+## Project Overview
 
----
+The app is designed around a card-based room dashboard with animated interactions and clear validation feedback.
 
-## 🛠 Tech Stack
+Core product goals:
+- Prevent invalid allocations before state changes
+- Keep logic modular and maintainable
+- Persist state and preferences across refreshes
+- Provide a polished, responsive user experience in both light and dark themes
 
-- **React 19** (Vite setup)
-- **Tailwind CSS 3** with custom theme extension
-- **Framer Motion** — animations
-- **Lucide React** — icons
-- **react-hot-toast** — toast notifications
-- **localStorage** — client-side persistence (no backend)
+## Features
 
----
+- Room dashboard with 3 room cards
+- Occupancy and completion tracking
+- Add person modal with role, skill, and gender handling
+- Inline validation errors and toast notifications
+- Constraint-aware room assignments
+- Remove occupant action
+- Reset all rooms confirmation flow
+- Theme toggle (light and dark)
+- Gender lock toggle (enabled by default)
+- Loading states and empty states
+- Mobile-first responsive layout
 
-## 🚀 Setup Instructions
+## Tech Stack
+
+- React 19 (Vite)
+- JavaScript (no TypeScript)
+- Tailwind CSS
+- Framer Motion
+- Lucide React
+- react-hot-toast
+- localStorage for persistence
+
+## Setup Instructions
+
+1. Install dependencies:
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/your-username/room-allocation-system.git
-cd room-allocation-system
-
-# 2. Install dependencies
 npm install
+```
 
-# 3. Start the dev server
+2. Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+3. Open the app in your browser:
 
-### Build for production
+```text
+http://localhost:5173/
+```
+
+4. Build for production:
+
 ```bash
 npm run build
+```
+
+5. Preview production build:
+
+```bash
 npm run preview
 ```
 
----
+## Project Structure
 
-## 📁 Project Structure
-
-```
-/src
-  /components
-    Navbar.jsx         ← Header with logo, dark mode toggle, reset button
-    RoomCard.jsx       ← Main room card (ring, stats, occupant list, add button)
-    PersonCard.jsx     ← Individual occupant with role/skill/gender chips
-    AddPersonModal.jsx ← Animated modal form with all validation feedback
-  /utils
-    validation.js      ← All business rules + room stat helpers
-    storage.js         ← localStorage read/write abstraction
-  /hooks
-    useRooms.js        ← Central state: addPerson, removePerson, resetRooms
-  App.jsx              ← Root: theme, global stats, grid, reset modal
-  main.jsx             ← React entry point
-  index.css            ← Global styles, Tailwind layers, design tokens
-index.html             ← SEO-rich HTML shell
-tailwind.config.js     ← Custom palette, animations, shadows
+```text
+src/
+  components/
+    RoomCard.jsx
+    AddPersonModal.jsx
+    PersonCard.jsx
+    Navbar.jsx
+  hooks/
+    useRooms.js
+  utils/
+    validation.js
+    storage.js
+  App.jsx
+  index.css
+  main.jsx
 ```
 
----
+## How Validation Works
 
-## 🔒 How Validation Works
+Validation logic is centralized in src/utils/validation.js and called by src/hooks/useRooms.js before writes.
 
-All rules live in `src/utils/validation.js` and are enforced **before** any state change:
+Rules enforced:
+- Room cannot exceed 4 occupants
+- A room cannot have more than 1 facilitator
+- A room cannot have more than 3 developers
+- Developer skill must be one of HTML, CSS, JavaScript
+- Duplicate developer skills in the same room are blocked
+- Gender mixing in a room is blocked when gender lock is enabled
 
-| Rule | Enforced by |
-|---|---|
-| Max 4 occupants per room | `occupants.length >= ROOM_CAPACITY` |
-| Max 1 Facilitator per room | Count facilitators in `occupants` |
-| Developers must choose a skill | Presence check on `skill` field |
-| No duplicate skills in same room | Compare `takenSkills` to new `skill` |
-| Gender cannot mix in same room | Compare `occupants[0].gender` to new `gender` |
+Result behavior:
+- Invalid operation returns a failure object with message
+- UI surfaces the message inline in the modal and with toast feedback
+- Valid operation updates state and persists immediately
 
-Errors are returned as `{ valid: false, message: '...' }` and surfaced:
-1. **In modal** — inline error banner beneath the form
-2. **Via toast** — `react-hot-toast` error notification
+## Assumptions
 
----
+- Room list is fixed to Room 1, Room 2, Room 3
+- Facilitators do not select a single skill and are treated as all-skill capable
+- The gender-lock setting is user controlled and stored in localStorage
+- localStorage is available in the browser environment
+- No server-side synchronization is required
 
-## 💡 Assumptions
+## State Management and Persistence
 
-- Skills limited to: **HTML**, **CSS**, **JavaScript**
-- Facilitators are considered proficient in all skills (no skill field required)
-- Gender constraint applies to the entire room (first occupant sets the gender)
-- Data is ephemeral to the browser — no account or backend is involved
-- Room names are fixed (`Room 1`, `Room 2`, `Room 3`)
+State is managed with React hooks only.
 
----
+- useRooms handles room data operations and settings
+- storage utility abstracts localStorage read/write
+- validation utility holds all business rules
 
-## 🌐 Deployment (GitHub Pages)
+Persisted keys:
+- room_allocation_data
+- room_allocation_settings
+- theme
+
+## Deployment (GitHub Pages)
+
+1. Install gh-pages:
 
 ```bash
-# Install gh-pages
-npm install --save-dev gh-pages
+npm install -D gh-pages
+```
 
-# Add to package.json scripts:
-# "predeploy": "npm run build",
-# "deploy": "gh-pages -d dist"
-# Also set: "homepage": "https://<username>.github.io/<repo>"
+2. Add scripts to package.json:
 
+```json
+{
+  "scripts": {
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist"
+  }
+}
+```
+
+3. Add homepage in package.json:
+
+```json
+{
+  "homepage": "https://<your-username>.github.io/<your-repo-name>"
+}
+```
+
+4. Deploy:
+
+```bash
 npm run deploy
 ```
 
-Or deploy instantly to **Vercel**:
+## Accessibility Notes
 
-```bash
-npm install -g vercel
-vercel
-```
-
----
-
-## 📸 Screenshots
-
-> Run `npm run dev` to see the live UI — dark/light modes, animated cards, and modal forms.
-
----
-
-*Made with ❤️ using React + Tailwind + Framer Motion*
+- Semantic form labels and button roles are used
+- Dialog behavior supports keyboard escape
+- Controls expose labels and pressed states where appropriate
+- Contrast and status colors are designed for clarity in both themes

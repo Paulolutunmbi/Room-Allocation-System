@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion as Motion } from 'framer-motion';
 import toast, { Toaster } from 'react-hot-toast';
 import {
   AlertTriangle,
@@ -26,7 +26,7 @@ function getInitialDarkMode() {
 
 function MetricCard({ icon, label, value }) {
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl border border-surface-200/80 bg-white/85 px-4 py-4 shadow-sm backdrop-blur-md dark:border-surface-700/70 dark:bg-surface-900/70"
@@ -36,7 +36,7 @@ function MetricCard({ icon, label, value }) {
       </div>
       <p className="text-2xl font-semibold leading-none text-surface-900 dark:text-slate-100">{value}</p>
       <p className="mt-1 text-xs uppercase tracking-[0.16em] text-surface-500 dark:text-slate-400">{label}</p>
-    </motion.div>
+    </Motion.div>
   );
 }
 
@@ -45,14 +45,14 @@ function ResetModal({ isOpen, onCancel, onConfirm }) {
     <AnimatePresence>
       {isOpen && (
         <>
-          <motion.div
+          <Motion.div
             className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onCancel}
           />
-          <motion.div
+          <Motion.div
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
             initial={{ opacity: 0, scale: 0.95, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -89,7 +89,7 @@ function ResetModal({ isOpen, onCancel, onConfirm }) {
                 </button>
               </div>
             </section>
-          </motion.div>
+          </Motion.div>
         </>
       )}
     </AnimatePresence>
@@ -213,7 +213,7 @@ export default function App() {
         <div className="pointer-events-none absolute -right-16 top-0 h-52 w-52 rounded-full bg-sky-100/70 blur-3xl dark:bg-sky-900/20" />
 
         <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48 }}
@@ -231,7 +231,7 @@ export default function App() {
               Each room holds 1 facilitator and 3 developers with unique skills. Add occupants with instant validation,
               smooth interactions, and durable local persistence.
             </p>
-          </motion.div>
+          </Motion.div>
 
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {metricCards.map((item) => (
@@ -267,7 +267,7 @@ export default function App() {
           </div>
         </div>
 
-        <motion.div
+        <Motion.div
           className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
           initial="hidden"
           animate="show"
@@ -284,7 +284,7 @@ export default function App() {
               onRemove={handleRemovePerson}
             />
           ))}
-        </motion.div>
+        </Motion.div>
 
         <p className="mt-14 text-center text-xs uppercase tracking-[0.16em] text-surface-400 dark:text-slate-600">
           RoomSync | local first | react + tailwind + framer motion

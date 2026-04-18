@@ -1,6 +1,6 @@
 // ─── Navbar Component ─────────────────────────────────────────────────────────
 import { Moon, Sun, Building2, RotateCcw, ShieldCheck, ShieldOff } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 
 export default function Navbar({
   darkMode,
@@ -16,7 +16,7 @@ export default function Navbar({
         <div className="flex h-16 items-center justify-between gap-4">
 
           {/* Logo */}
-          <motion.div
+          <Motion.div
             className="flex items-center gap-2.5 select-none"
             initial={{ opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0 }}
@@ -32,10 +32,10 @@ export default function Navbar({
                 Allocation System
               </p>
             </div>
-          </motion.div>
+          </Motion.div>
 
           {/* Actions */}
-          <motion.div
+          <Motion.div
             className="flex items-center gap-2"
             initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
@@ -105,7 +105,7 @@ export default function Navbar({
                 : <Moon size={18} className="text-primary-600" />
               }
             </button>
-          </motion.div>
+          </Motion.div>
 
         </div>
       </div>

@@ -3,7 +3,7 @@
 // and the "Add Person" button that opens the modal.
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { UserPlus, CheckCircle2, Users, Briefcase, Code2, AlertTriangle, Mars, Venus } from 'lucide-react';
 import PersonCard from './PersonCard';
 import AddPersonModal from './AddPersonModal';
@@ -27,7 +27,7 @@ export default function RoomCard({ room, onAdd, onRemove }) {
 
   return (
     <>
-      <motion.article
+      <Motion.article
         layout
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -43,7 +43,7 @@ export default function RoomCard({ room, onAdd, onRemove }) {
         {/* Completion ribbon */}
         <AnimatePresence>
           {stats.isComplete && (
-            <motion.div
+            <Motion.div
               key="ribbon"
               initial={{ opacity: 0, scaleX: 0 }}
               animate={{ opacity: 1, scaleX: 1 }}
@@ -60,13 +60,13 @@ export default function RoomCard({ room, onAdd, onRemove }) {
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-surface-900 dark:text-white">{room.name}</h2>
               {stats.isComplete && (
-                <motion.span
+                <Motion.span
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   className="badge bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 text-[10px] font-bold"
                 >
                   <CheckCircle2 size={10} /> Complete
-                </motion.span>
+                </Motion.span>
               )}
             </div>
             <p className="mt-0.5 text-xs text-surface-500 dark:text-slate-400">
@@ -192,7 +192,7 @@ export default function RoomCard({ room, onAdd, onRemove }) {
             )}
           </button>
         </div>
-      </motion.article>
+      </Motion.article>
 
       {/* Modal — rendered per card to keep open state isolated */}
       <AddPersonModal
