@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --scrollbar-thumb: #6366f1;
+    --scrollbar-track: #1e293b;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  *::-webkit-scrollbar        { width: 6px; height: 6px; }
+  *::-webkit-scrollbar-track  { background: var(--scrollbar-track); border-radius: 100vh; }
+  *::-webkit-scrollbar-thumb  { background: var(--scrollbar-thumb); border-radius: 100vh; }
+
+  html {
+    @apply antialiased;
+    font-family: 'SF Pro Text', 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  body {
+    @apply bg-surface-50 text-surface-900 transition-colors duration-300;
+  }
+
+  .dark body {
+    @apply bg-surface-950 text-slate-100;
+  }
+}
+
+@layer components {
+  /* Glass card */
+  .glass {
+    @apply bg-white/70 backdrop-blur-md border border-white/30 shadow-card;
+  }
+  .dark .glass {
+    @apply bg-surface-800/70 border-white/10 shadow-card-dark;
+  }
+
+  /* Pill badge */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold;
+  }
+
+  /* Input field */
+  .field {
+    @apply w-full rounded-xl px-4 py-2.5 text-sm font-medium outline-none transition-all duration-200
+           bg-surface-100 border border-surface-200 text-surface-900
+           focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20;
+  }
+  .dark .field {
+    @apply bg-surface-900 border-surface-700 text-slate-100
+           placeholder:text-slate-500 focus:border-primary-400 focus:ring-primary-400/20;
+  }
+
+  /* Primary button */
+  .btn-primary {
+    @apply flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm
+           bg-primary-600 text-white shadow-glow-sm
+           hover:bg-primary-500 hover:shadow-glow active:scale-95
+           transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none;
+  }
+
+  /* Ghost button */
+  .btn-ghost {
+    @apply flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium text-sm
+           text-surface-700 hover:bg-surface-100 active:scale-95 transition-all duration-200;
+  }
+  .dark .btn-ghost {
+    @apply text-slate-300 hover:bg-surface-800;
+  }
+
+  /* Danger ghost button */
+  .btn-danger {
+    @apply flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium text-sm
+           text-accent-rose hover:bg-accent-rose/10 active:scale-95 transition-all duration-200;
+  }
+
+  /* Skill chip */
+  .skill-chip {
+    @apply badge text-xs;
+  }
+  .skill-html       { @apply bg-orange-100 text-orange-700; }
+  .skill-css        { @apply bg-blue-100 text-blue-700; }
+  .skill-javascript { @apply bg-yellow-100 text-yellow-800; }
+
+  .dark .skill-html       { @apply bg-orange-900/40 text-orange-300; }
+  .dark .skill-css        { @apply bg-blue-900/40 text-blue-300; }
+  .dark .skill-javascript { @apply bg-yellow-900/40 text-yellow-300; }
+
+  /* Gender chips */
+  .gender-male   { @apply badge bg-sky-100 text-sky-700; }
+  .gender-female { @apply badge bg-pink-100 text-pink-700; }
+  .dark .gender-male   { @apply bg-sky-900/40 text-sky-300; }
+  .dark .gender-female { @apply bg-pink-900/40 text-pink-300; }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary-500 to-accent-sky bg-clip-text text-transparent;
+  }
+  .ring-brand {
+    @apply ring-2 ring-primary-500/60;
+  }
+}
