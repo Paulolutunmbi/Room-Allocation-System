@@ -11,8 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
-#AI Prompts
-AGENTS.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -23,3 +22,6 @@ AGENTS.md
 *.njsproj
 *.sln
 *.sw?
+
+# Local agent instructions
+AGENTS.md
