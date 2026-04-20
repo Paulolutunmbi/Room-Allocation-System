@@ -5,33 +5,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: '#f2f8ff',
-          100: '#e6f0ff',
-          200: '#c9e0ff',
-          300: '#a8cbff',
-          400: '#7caeff',
-          500: '#4b8bff',
-          600: '#2f6fe8',
-          700: '#275dc0',
-          800: '#214b99',
-          900: '#1d3f7a',
+        ash: {
+          primary: '#0f1115',
+          secondary: '#151821',
+          card: '#1b1f2a',
         },
-        surface: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          300: '#cbd5e1',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#020617',
+        text: {
+          primary: '#e5e7eb',
+          secondary: '#9ca3af',
+          muted: '#6b7280',
         },
         accent: {
-          teal: '#0ea5a4',
-          sky: '#38bdf8',
-          amber: '#f59e0b',
-          rose: '#f43f5e',
+          DEFAULT: '#10b981',
+          hover: '#059669',
+          soft: '#064e3b',
         },
       },
       fontFamily: {
@@ -56,10 +43,8 @@ export default {
       },
       backdropBlur: { xs: '2px' },
       boxShadow: {
-        glow: '0 0 20px rgba(75,139,255,0.35)',
-        'glow-sm': '0 0 10px rgba(75,139,255,0.2)',
-        card: '0 10px 30px rgba(15, 23, 42, 0.08)',
-        'card-dark': '0 14px 34px rgba(2, 6, 23, 0.42)',
+        card: '0 10px 24px rgba(0, 0, 0, 0.35)',
+        'card-hover': '0 18px 30px rgba(0, 0, 0, 0.45)',
       },
     },
   },

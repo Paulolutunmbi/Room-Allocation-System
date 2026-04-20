@@ -1,22 +1,37 @@
-// ─── AddPersonModal Component ─────────────────────────────────────────────────
-// Sheet modal with animated overlay. All field state lives here; validation
-// is delegated to utils/validation.js via the useRooms hook.
-
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
-import { X, UserPlus, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
-import { DEVELOPER_SKILLS, ROLES, GENDERS } from '../utils/validation';
+import {
+  AlertCircle,
+  Briefcase,
+  Braces,
+  CheckCircle2,
+  FileCode2,
+  Loader2,
+  Mars,
+  Palette,
+  User,
+  UserPlus,
+  Venus,
+  X,
+} from 'lucide-react';
+import { DEVELOPER_SKILLS, GENDERS, ROLES } from '../utils/validation';
 
 const INITIAL_FORM = {
-  name:   '',
-  role:   '',
-  skill:  '',
+  name: '',
+  role: '',
+  skill: '',
   gender: '',
 };
 
+const SKILL_META = {
+  HTML: FileCode2,
+  CSS: Palette,
+  JavaScript: Braces,
+};
+
 export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
-  const [form,    setForm]    = useState(INITIAL_FORM);
-  const [error,   setError]   = useState('');
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleClose = useCallback(() => {
@@ -28,18 +43,19 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
 
   const handleChange = (field, value) => {
     setError('');
-    setForm(prev => {
+    setForm((prev) => {
       const next = { ...prev, [field]: value };
-      // Clear skill if switching away from Developer
-      if (field === 'role' && value !== 'Developer') next.skill = '';
+      if (field === 'role' && value !== 'Developer') {
+        next.skill = '';
+      }
       return next;
     });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = (event) => {
+    event.preventDefault();
     setLoading(true);
-    // Micro-delay so button gives tactile "loading" feedback
+
     setTimeout(() => {
       const result = onAdd(form);
       if (!result.success) {
@@ -49,115 +65,103 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
         setLoading(false);
         handleClose();
       }
-    }, 280);
+    }, 220);
   };
 
-  // Close on Escape key
   useEffect(() => {
-    const handler = (e) => { if (e.key === 'Escape') handleClose(); };
-    if (isOpen) window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+    const handleEsc = (event) => {
+      if (event.key === 'Escape') {
+        handleClose();
+      }
+    };
+
+    if (isOpen) {
+      window.addEventListener('keydown', handleEsc);
+    }
+
+    return () => window.removeEventListener('keydown', handleEsc);
   }, [isOpen, handleClose]);
 
   return (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop */}
           <Motion.div
-            key="backdrop"
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
+            key="modal-backdrop"
+            className="fixed inset-0 z-50 bg-black/60"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
           />
 
-          {/* Panel */}
           <Motion.div
-            key="modal"
+            key="modal-shell"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
             role="dialog"
             aria-modal="true"
             aria-label={`Add person to ${roomName}`}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            initial={{ opacity: 0, scale: 0.93, y: 16 }}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.93, y: 16 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.2 }}
           >
-            <div
-              className="relative w-full max-w-md rounded-2xl bg-white dark:bg-surface-800
-                         shadow-2xl border border-surface-200/60 dark:border-surface-700/60
-                         overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
+            <section
+              className="w-full max-w-md rounded-xl border border-white/5 bg-ash-secondary p-5 shadow-2xl"
+              onClick={(event) => event.stopPropagation()}
             >
-              {/* Header gradient strip */}
-              <div className="h-1.5 w-full bg-gradient-to-r from-primary-500 via-accent-sky to-accent-teal" />
-
-              {/* Header */}
-              <div className="flex items-center justify-between px-6 py-4 border-b
-                              border-surface-100 dark:border-surface-700/60">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg
-                                   bg-primary-50 dark:bg-primary-900/40 text-primary-600 dark:text-primary-400">
-                    <UserPlus size={16} />
+              <div className="mb-4 flex items-start justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-ash-card text-gray-300">
+                    <UserPlus className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-surface-900 dark:text-white">Add Person</p>
-                    <p className="text-xs text-surface-500 dark:text-slate-400">{roomName}</p>
+                    <h3 className="text-sm font-semibold text-text-primary">Add Person</h3>
+                    <p className="text-xs text-text-secondary">{roomName}</p>
                   </div>
                 </div>
-                <button
-                  onClick={handleClose}
-                  className="btn-ghost !p-1.5"
-                  aria-label="Close modal"
-                >
-                  <X size={16} />
+                <button type="button" onClick={handleClose} className="btn-ghost !p-1.5" aria-label="Close modal">
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
-              {/* Form */}
-              <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4" noValidate>
-
-                {/* Name */}
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="person-name" className="text-xs font-semibold uppercase tracking-wide
-                                                           text-surface-500 dark:text-slate-400">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <div className="space-y-1.5">
+                  <label htmlFor="person-name" className="text-xs font-medium uppercase tracking-[0.14em] text-text-muted">
                     Full Name
                   </label>
                   <input
                     id="person-name"
-                    type="text"
                     className="field"
-                    placeholder="e.g. Alex Johnson"
+                    type="text"
                     value={form.name}
-                    onChange={e => handleChange('name', e.target.value)}
+                    onChange={(event) => handleChange('name', event.target.value)}
+                    placeholder="e.g. Alex Johnson"
                     autoFocus
                     required
                   />
                 </div>
 
-                {/* Role */}
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="person-role" className="text-xs font-semibold uppercase tracking-wide
-                                                           text-surface-500 dark:text-slate-400">
+                <div className="space-y-1.5">
+                  <label htmlFor="person-role" className="text-xs font-medium uppercase tracking-[0.14em] text-text-muted">
                     Role
                   </label>
                   <select
                     id="person-role"
                     className="field"
                     value={form.role}
-                    onChange={e => handleChange('role', e.target.value)}
+                    onChange={(event) => handleChange('role', event.target.value)}
                     required
                   >
-                    <option value="">Select a role…</option>
-                    {ROLES.map(r => (
-                      <option key={r} value={r}>{r}</option>
+                    <option value="">Select a role...</option>
+                    {ROLES.map((role) => (
+                      <option key={role} value={role}>
+                        {role}
+                      </option>
                     ))}
                   </select>
                 </div>
 
-                {/* Skill — only shown for Developers */}
                 <AnimatePresence>
                   {form.role === 'Developer' && (
                     <Motion.div
@@ -165,59 +169,60 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="overflow-hidden flex flex-col gap-1.5"
+                      className="space-y-1.5 overflow-hidden"
                     >
-                      <label htmlFor="person-skill" className="text-xs font-semibold uppercase
-                                                                 tracking-wide text-surface-500 dark:text-slate-400">
+                      <label htmlFor="person-skill" className="text-xs font-medium uppercase tracking-[0.14em] text-text-muted">
                         Skill
                       </label>
                       <div className="grid grid-cols-3 gap-2">
-                        {DEVELOPER_SKILLS.map(s => (
-                          <button
-                            key={s}
-                            type="button"
-                            onClick={() => handleChange('skill', s)}
-                            className={`rounded-xl border-2 py-2 text-xs font-bold transition-all duration-150
-                              ${form.skill === s
-                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
-                                : 'border-surface-200 dark:border-surface-700 text-surface-600 dark:text-slate-300 hover:border-primary-400'
-                              }`}
-                          >
-                            {s === 'HTML' ? '🌐' : s === 'CSS' ? '🎨' : '⚡'} {s}
-                          </button>
-                        ))}
+                        {DEVELOPER_SKILLS.map((skill) => {
+                          const SkillIcon = SKILL_META[skill];
+                          const selected = form.skill === skill;
+                          return (
+                            <button
+                              key={skill}
+                              type="button"
+                              onClick={() => handleChange('skill', skill)}
+                              className={`inline-flex items-center justify-center gap-2 rounded-xl border px-2 py-2 text-xs font-medium transition-all
+                                ${selected
+                                  ? 'border-accent/40 bg-accent/15 text-accent'
+                                  : 'border-white/10 bg-ash-card text-text-secondary hover:border-white/20'
+                                }`}
+                            >
+                              <SkillIcon className="h-4 w-4" />
+                              {skill}
+                            </button>
+                          );
+                        })}
                       </div>
                     </Motion.div>
                   )}
                 </AnimatePresence>
 
-                {/* Gender */}
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wide
-                                    text-surface-500 dark:text-slate-400">
-                    Gender
-                  </label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium uppercase tracking-[0.14em] text-text-muted">Gender</label>
                   <div className="grid grid-cols-2 gap-2">
-                    {GENDERS.map(g => (
-                      <button
-                        key={g}
-                        type="button"
-                        onClick={() => handleChange('gender', g)}
-                        className={`rounded-xl border-2 py-2.5 text-sm font-semibold transition-all duration-150
-                          ${form.gender === g
-                            ? g === 'Male'
-                              ? 'border-sky-500 bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300'
-                              : 'border-pink-500 bg-pink-50 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300'
-                            : 'border-surface-200 dark:border-surface-700 text-surface-600 dark:text-slate-300 hover:border-surface-400'
-                          }`}
-                      >
-                        {g === 'Male' ? '♂ Male' : '♀ Female'}
-                      </button>
-                    ))}
+                    {GENDERS.map((gender) => {
+                      const selected = form.gender === gender;
+                      return (
+                        <button
+                          key={gender}
+                          type="button"
+                          onClick={() => handleChange('gender', gender)}
+                          className={`inline-flex items-center justify-center gap-2 rounded-xl border py-2 text-sm font-medium transition-all
+                            ${selected
+                              ? 'border-accent/40 bg-accent/15 text-accent'
+                              : 'border-white/10 bg-ash-card text-text-secondary hover:border-white/20'
+                            }`}
+                        >
+                          {gender === 'Male' ? <Mars className="h-4 w-4" /> : <Venus className="h-4 w-4" />}
+                          {gender}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* Error message */}
                 <AnimatePresence>
                   {error && (
                     <Motion.div
@@ -225,31 +230,36 @@ export default function AddPersonModal({ isOpen, onClose, onAdd, roomName }) {
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
-                      className="flex items-start gap-2 rounded-xl border border-rose-200 dark:border-rose-800
-                                 bg-rose-50 dark:bg-rose-900/20 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-300"
+                      className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300"
                       role="alert"
                     >
-                      <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>{error}</span>
                     </Motion.div>
                   )}
                 </AnimatePresence>
 
-                {/* Submit */}
-                <button
-                  type="submit"
-                  id="submit-add-person"
-                  disabled={loading}
-                  className="btn-primary mt-1"
-                >
-                  {loading ? (
-                    <><Loader2 size={15} className="animate-spin" /> Adding…</>
-                  ) : (
-                    <><CheckCircle2 size={15} /> Add to {roomName}</>
-                  )}
-                </button>
+                <div className="flex items-center gap-2 pt-1">
+                  <button type="button" onClick={handleClose} className="btn-secondary flex-1">
+                    <X className="h-4 w-4" />
+                    Cancel
+                  </button>
+                  <button type="submit" disabled={loading} className="btn-primary flex-1">
+                    {loading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Saving
+                      </>
+                    ) : (
+                      <>
+                        {form.role === 'Facilitator' ? <Briefcase className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                        Add Person
+                      </>
+                    )}
+                  </button>
+                </div>
               </form>
-            </div>
+            </section>
           </Motion.div>
         </>
       )}

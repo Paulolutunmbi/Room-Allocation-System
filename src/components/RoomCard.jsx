@@ -1,19 +1,25 @@
-// ─── RoomCard Component ───────────────────────────────────────────────────────
-// Displays one room: capacity ring, occupant list (animated), stats row,
-// and the "Add Person" button that opens the modal.
-
 import { useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
-import { UserPlus, CheckCircle2, Users, Briefcase, Code2, AlertTriangle, Mars, Venus } from 'lucide-react';
+import {
+  AlertTriangle,
+  Braces,
+  Briefcase,
+  CheckCircle2,
+  FileCode2,
+  Mars,
+  Palette,
+  Plus,
+  Users,
+  Venus,
+} from 'lucide-react';
 import PersonCard from './PersonCard';
 import AddPersonModal from './AddPersonModal';
 import { getRoomStats, ROOM_CAPACITY } from '../utils/validation';
 
-// Skill display metadata
 const SKILL_META = {
-  HTML:       { emoji: '🌐', cls: 'bg-orange-400' },
-  CSS:        { emoji: '🎨', cls: 'bg-blue-400' },
-  JavaScript: { emoji: '⚡', cls: 'bg-yellow-400' },
+  HTML: { Icon: FileCode2 },
+  CSS: { Icon: Palette },
+  JavaScript: { Icon: Braces },
 };
 
 export default function RoomCard({ room, onAdd, onRemove }) {
@@ -21,180 +27,147 @@ export default function RoomCard({ room, onAdd, onRemove }) {
   const stats = getRoomStats(room);
 
   const handleAdd = (formData) => onAdd(room.id, formData);
-
-  // Capacity ring segments (4 slots)
   const slotsFilled = ROOM_CAPACITY - stats.slotsLeft;
 
   return (
     <>
       <Motion.article
         layout
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 280, damping: 26 }}
-        className={`relative flex flex-col rounded-2xl border transition-all duration-300
-          bg-white dark:bg-surface-800
-          ${stats.isComplete
-            ? 'border-emerald-400/60 dark:border-emerald-500/40 shadow-[0_0_0_1px_rgba(52,211,153,0.3)]'
-            : 'border-surface-200 dark:border-surface-700/60'}
-          hover:border-primary-400/50 dark:hover:border-primary-500/40
-          hover:-translate-y-0.5 hover:shadow-lg dark:hover:shadow-xl shadow-card dark:shadow-card-dark`}
+        className={`panel panel-hover relative flex flex-col overflow-hidden rounded-2xl border border-white/5 bg-ash-card shadow-lg
+          ${stats.isComplete ? 'ring-1 ring-accent/30' : ''}`}
       >
-        {/* Completion ribbon */}
-        <AnimatePresence>
-          {stats.isComplete && (
-            <Motion.div
-              key="ribbon"
-              initial={{ opacity: 0, scaleX: 0 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              exit={{ opacity: 0, scaleX: 0 }}
-              className="h-1 w-full rounded-t-2xl bg-gradient-to-r from-emerald-400 to-teal-400"
-            />
-          )}
-        </AnimatePresence>
+        {stats.isComplete && <div className="h-1 w-full bg-accent" />}
 
-        {/* ── Card Header ── */}
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
-          {/* Title + status */}
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-surface-900 dark:text-white">{room.name}</h2>
+              <h2 className="text-base font-semibold text-text-primary">{room.name}</h2>
               {stats.isComplete && (
-                <Motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="badge bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 text-[10px] font-bold"
-                >
-                  <CheckCircle2 size={10} /> Complete
-                </Motion.span>
+                <span className="badge border-accent/40 bg-accent/15 text-accent">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Complete
+                </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs text-surface-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-text-secondary">
               {slotsFilled} / {ROOM_CAPACITY} occupied
               {stats.gender && (
-                <span className="ml-2 inline-flex items-center gap-0.5">
-                  {stats.gender === 'Male'
-                    ? <Mars size={11} className="text-sky-500" />
-                    : <Venus size={11} className="text-pink-500" />
-                  }
-                  {stats.gender} room
+                <span className="ml-2 inline-flex items-center gap-1 text-text-muted">
+                  {stats.gender === 'Male' ? <Mars className="h-3.5 w-3.5" /> : <Venus className="h-3.5 w-3.5" />}
+                  {stats.gender}
                 </span>
               )}
             </p>
           </div>
 
-          {/* Capacity ring */}
-          <div className="relative shrink-0 h-12 w-12" aria-label={`${slotsFilled} of ${ROOM_CAPACITY} slots filled`}>
+          <div className="relative h-12 w-12 shrink-0" aria-label={`${slotsFilled} of ${ROOM_CAPACITY} slots filled`}>
             <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
-              <circle cx="18" cy="18" r="15.9"
-                      fill="none" strokeWidth="3"
-                      className="stroke-surface-200 dark:stroke-surface-700" />
-              <circle cx="18" cy="18" r="15.9"
-                      fill="none" strokeWidth="3"
-                      strokeDasharray={`${(slotsFilled / ROOM_CAPACITY) * 100} 100`}
-                      strokeLinecap="round"
-                      className={`transition-all duration-700 ease-out
-                        ${stats.isComplete
-                          ? 'stroke-emerald-400'
-                          : slotsFilled >= 3 ? 'stroke-amber-400' : 'stroke-primary-500'
-                        }`}
+              <circle cx="18" cy="18" r="15.9" fill="none" strokeWidth="3" className="stroke-white/10" />
+              <circle
+                cx="18"
+                cy="18"
+                r="15.9"
+                fill="none"
+                strokeWidth="3"
+                strokeDasharray={`${(slotsFilled / ROOM_CAPACITY) * 100} 100`}
+                strokeLinecap="round"
+                className={`${stats.isComplete ? 'stroke-accent' : 'stroke-gray-500'} transition-all duration-500`}
               />
             </svg>
-            <span className="absolute inset-0 flex items-center justify-center
-                             text-xs font-bold text-surface-700 dark:text-slate-200">
+            <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-text-primary">
               {stats.slotsLeft}
             </span>
           </div>
         </div>
 
-        {/* ── Stats row ── */}
-        <div className="mx-5 mb-4 grid grid-cols-3 divide-x divide-surface-100 dark:divide-surface-700/60
-                         rounded-xl border border-surface-100 dark:border-surface-700/60
-                         bg-surface-50/80 dark:bg-surface-900/50 overflow-hidden">
+        <div className="mx-5 mb-4 grid grid-cols-3 divide-x divide-white/5 overflow-hidden rounded-xl border border-white/5 bg-ash-secondary">
           {[
-            { icon: <Briefcase size={13} />, label: 'Facilitator', value: `${stats.facilitatorCount}/1`,
-              ok: stats.facilitatorCount === 1 },
-            { icon: <Code2 size={13} />,     label: 'Developers',  value: `${stats.developerCount}/3`,
-              ok: stats.developerCount === 3 },
-            { icon: <Users size={13} />,     label: 'Slots left',  value: stats.slotsLeft,
-              ok: stats.slotsLeft === 0 },
+            {
+              icon: <Briefcase className="h-4 w-4" />,
+              label: 'Facilitator',
+              value: `${stats.facilitatorCount}/1`,
+              ok: stats.facilitatorCount === 1,
+            },
+            {
+              icon: <Braces className="h-4 w-4" />,
+              label: 'Developers',
+              value: `${stats.developerCount}/3`,
+              ok: stats.developerCount === 3,
+            },
+            {
+              icon: <Users className="h-4 w-4" />,
+              label: 'Slots left',
+              value: stats.slotsLeft,
+              ok: stats.slotsLeft === 0,
+            },
           ].map(({ icon, label, value, ok }) => (
-            <div key={label} className="flex flex-col items-center py-2.5 px-2 gap-0.5">
-              <span className={`${ok ? 'text-emerald-500' : 'text-surface-400 dark:text-slate-500'}`}>{icon}</span>
-              <span className={`text-sm font-bold ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-surface-700 dark:text-slate-200'}`}>
+            <div key={label} className="flex flex-col items-center gap-1 px-2 py-3">
+              <span className={ok ? 'text-accent' : 'text-text-muted'}>{icon}</span>
+              <span className={ok ? 'text-sm font-semibold text-accent' : 'text-sm font-semibold text-text-primary'}>
                 {value}
               </span>
-              <span className="text-[10px] text-surface-400 dark:text-slate-500">{label}</span>
+              <span className="text-[10px] text-text-muted">{label}</span>
             </div>
           ))}
         </div>
 
-        {/* ── Skill distribution ── */}
         <div className="mx-5 mb-4 flex flex-col gap-1.5">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-surface-400 dark:text-slate-500">
-            Skills
-          </p>
-          <div className="flex gap-1.5 flex-wrap">
-            {['HTML', 'CSS', 'JavaScript'].map(skill => {
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">Skills</p>
+          <div className="flex flex-wrap gap-1.5">
+            {['HTML', 'CSS', 'JavaScript'].map((skill) => {
               const taken = stats.skills.includes(skill);
-              const meta  = SKILL_META[skill];
+              const Icon = SKILL_META[skill].Icon;
               return (
-                <span key={skill}
-                      className={`badge text-[10px] font-semibold transition-all duration-300
-                        ${taken
-                          ? skill === 'HTML'       ? 'skill-html'
-                            : skill === 'CSS'      ? 'skill-css'
-                            : 'skill-javascript'
-                          : 'bg-surface-100 dark:bg-surface-700/60 text-surface-400 dark:text-slate-500 line-through'
-                        }`}>
-                  {meta.emoji} {skill}
-                  {taken && <span className="ml-1 text-[8px]">✓</span>}
+                <span key={skill} className={taken ? 'chip-active' : 'chip-muted'}>
+                  <Icon className="h-3.5 w-3.5" />
+                  {skill}
                 </span>
               );
             })}
           </div>
         </div>
 
-        {/* ── Occupant list ── */}
-        <div className="mx-5 mb-5 flex flex-col gap-2 min-h-[60px]">
+        <div className="mx-5 mb-5 flex min-h-[64px] flex-col gap-2">
           {room.occupants.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center py-6 gap-2
-                            rounded-xl border-2 border-dashed border-surface-200 dark:border-surface-700/60
-                            text-surface-400 dark:text-slate-500">
-              <Users size={22} strokeWidth={1.5} />
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/10 bg-ash-secondary/60 py-6 text-text-muted">
+              <Users className="h-5 w-5" />
               <p className="text-xs">No occupants yet</p>
             </div>
           ) : (
             <AnimatePresence mode="popLayout">
-              {room.occupants.map(person => (
-                <PersonCard
-                  key={person.id}
-                  person={person}
-                  onRemove={() => onRemove(room.id, person.id)}
-                />
+              {room.occupants.map((person) => (
+                <PersonCard key={person.id} person={person} onRemove={() => onRemove(room.id, person.id)} />
               ))}
             </AnimatePresence>
           )}
         </div>
 
-        {/* ── Add person button ── */}
-        <div className="px-5 pb-5 mt-auto">
+        <div className="mt-auto px-5 pb-5">
           <button
             id={`add-person-room-${room.id}`}
             onClick={() => setModalOpen(true)}
             disabled={stats.slotsLeft === 0}
-            className="btn-primary w-full disabled:opacity-40"
+            className={stats.slotsLeft === 0 ? 'btn-secondary w-full opacity-80' : 'btn-primary w-full'}
+            type="button"
           >
             {stats.slotsLeft === 0 ? (
-              <><AlertTriangle size={15} /> Room Full</>
+              <>
+                <AlertTriangle className="h-4 w-4" />
+                Room Full
+              </>
             ) : (
-              <><UserPlus size={15} /> Add Person</>
+              <>
+                <Plus className="h-4 w-4" />
+                Add Person
+              </>
             )}
           </button>
         </div>
       </Motion.article>
 
-      {/* Modal — rendered per card to keep open state isolated */}
       <AddPersonModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
